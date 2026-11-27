@@ -15,12 +15,13 @@ import { tripTimes } from './trip-mode.js';
 import { IT_TZ, hhmmIn, sameAsItaly } from '../../lib/tz.js';
 import { renderTr } from './list.js';
 import { countdown, nextStep, whenLabel } from './timeline.js';
-import { fds, fn } from '../../lib/dates.js';
+import { fds } from '../../lib/dates.js';
 import { cap, v } from '../../lib/format.js';
 import { attr, escapeHtml, h } from '../../lib/html.js';
 import { icon } from '../../lib/icons.js';
 import { callTel, openMapsQuery } from '../../lib/links.js';
 import { renderTripWeather } from '../home/weather-card.js';
+import { tripShareText } from './share-wa.js';
 
 export function openTrDet(id){const t=S.trs.find(x=>x.id===id); if(!t)return; S.curTid=id; document.getElementById('tdTit').textContent='Trasferta'; renderTrBody(t); document.getElementById('tdPg').classList.add('on'); history.pushState({type:'poppage',id:'tdPg'},'');}
 
@@ -98,7 +99,7 @@ export function ripristinaT(){const t=S.trs.find(x=>x.id===S.curTid); if(!t)retu
 
 export function eliminaT(){if(!confirm('Eliminare questa trasferta?'))return; S.trs=S.trs.filter(x=>x.id!==S.curTid); save(); closeTD(); toast('Trasferta eliminata');}
 
-export function shareWA(){const t=S.trs.find(x=>x.id===S.curTid); if(!t)return; const cls=tripClients(t); const clTxt=cls.map((c,i)=>[`🏢 *${c.name||('Cliente'+(cls.length>1?' '+(i+1):''))}*`,c.addr&&`📍 ${c.addr}`,(c.cn||c.ct)&&`👤 ${[c.cn,c.ct].filter(Boolean).join(' · ')}`].filter(Boolean).join('\n')).join('\n\n'); const msg=`✈️ *TRASFERTA ${fn(t.d1)}–${fn(t.d2)}*\n📍 *${cap(t.ci)}, ${cap(t.pa)}*\n\n${clTxt||'🏢 '+(t.cl||'')}\n\n🏨 ${t.ho}\n\n✈️ Andata: ${t.va1}→${t.va2} ${t.va3}–${t.va4} (${t.van})\n✈️ Ritorno: ${t.vr1}→${t.vr2} ${t.vr3}–${t.vr4} (${t.vrn})${t.au==='si'?'\n🚗 '+t.ac+' / '+t.ap:''}`; window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');}
+export function shareWA(){const t=S.trs.find(x=>x.id===S.curTid); if(!t)return; window.open('https://wa.me/?text='+encodeURIComponent(tripShareText(t)),'_blank');}
 
 
 const up=(s)=>String(s||'').toUpperCase();
