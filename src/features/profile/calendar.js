@@ -3,6 +3,7 @@ import { S } from '../../core/state.js';
 import { renderMonth } from '../hours/month.js';
 import { delDayHours, delFerieFromProfile, editDayHours } from './month-detail.js';
 import { openTrDet } from '../trips/detail.js';
+import { hotelStays } from '../trips/hotels.js';
 import { fds, fh, fn, t2m } from '../../lib/dates.js';
 import { cap } from '../../lib/format.js';
 import { getHoliday } from '../../lib/holidays.js';
@@ -124,7 +125,7 @@ export function showTrPreview(tid){
         <span style="font-size:11px;color:var(--t2);font-weight:600">${stato}</span>
       </div>
       ${t.cl?`<div class="drow"><span class="dk">🏢 Cliente</span><span class="dv">${h(t.cl)}</span></div>`:''}
-      ${t.ho?`<div class="drow"><span class="dk">🏨 Hotel</span><span class="dv">${h(t.ho)}</span></div>`:''}
+      ${hotelStays(t).map((s,i,all)=>`<div class="drow"><span class="dk">🏨 Hotel${all.length>1?' '+(i+1):''}</span><span class="dv">${h(s.ho)}${all.length>1?` · ${fds(s.in)} → ${fds(s.out)}`:''}</span></div>`).join('')}
       ${t.va1?`<div class="drow"><span class="dk">✈️ Andata</span><span class="dv" style="font-family:'JetBrains Mono',monospace">${h(t.va1)}→${h(t.va2)} ${h(t.va3)}–${h(t.va4)} (${h(t.van)})</span></div>`:''}
       ${t.vr1?`<div class="drow"><span class="dk">✈️ Ritorno</span><span class="dv" style="font-family:'JetBrains Mono',monospace">${h(t.vr1)}→${h(t.vr2)} ${h(t.vr3)}–${h(t.vr4)} (${h(t.vrn)})</span></div>`:''}
       ${t.au==='si'?`<div class="drow"><span class="dk">🚗 Auto</span><span class="dv">${h(t.ac)} · ${h(t.ap)}</span></div>`:''}

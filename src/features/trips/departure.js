@@ -1,5 +1,6 @@
 import { AIRPORTS, HOME_DRIVE_MIN, TERMINALS } from '../../config/airports.js';
 import { fn } from '../../lib/dates.js';
+import { lastStay } from './hotels.js';
 
 // "Orario di partenza consigliato": arrivare in aeroporto 2 ore prima del volo.
 // Andata: tempi medi fissi verso gli aeroporti abituali. Ritorno: tempo di guida
@@ -60,7 +61,8 @@ export function outboundLeave(t) {
 /** Punti di partenza possibili per il ritorno: hotel e clienti con indirizzo. */
 export function returnOrigins(t, clients) {
   const out = [];
-  if (String(t.ho || '').trim()) out.push({ id: 'hotel', label: 'Hotel', addr: t.ho.trim() });
+  const hotel = lastStay(t);
+  if (hotel) out.push({ id: 'hotel', label: 'Hotel', addr: hotel.ho });
   clients.forEach((c, i) => {
     if (String(c.addr || '').trim()) out.push({ id: 'c' + i, label: c.name || (clients.length > 1 ? `Cliente ${i + 1}` : 'Cliente'), addr: c.addr.trim() });
   });

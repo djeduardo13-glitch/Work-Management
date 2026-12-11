@@ -22,6 +22,7 @@ import { icon } from '../../lib/icons.js';
 import { callTel, openMapsQuery } from '../../lib/links.js';
 import { renderTripWeather } from '../home/weather-card.js';
 import { tripShareText } from './share-wa.js';
+import { hotelStays } from './hotels.js';
 
 export function openTrDet(id){const t=S.trs.find(x=>x.id===id); if(!t)return; S.curTid=id; document.getElementById('tdTit').textContent='Trasferta'; renderTrBody(t); document.getElementById('tdPg').classList.add('on'); history.pushState({type:'poppage',id:'tdPg'},'');}
 
@@ -56,8 +57,7 @@ export function renderTrBody(t){
       ${depRetHtml(t)}`:'';
   const addr=[
     ...cls.map((c,i)=>`${i?'<div class="trow-sep"></div>':''}<div class="trow-h">${h(c.name||('Cliente'+(cls.length>1?' '+(i+1):'')))}</div>`+(c.addr?row('Indirizzo',c.addr,'openMapsQuery',c.addr):'')+(c.cn?row('Contatto',c.cn):'')+(c.ct?row('Telefono',c.ct,'callTel',c.ct):'')),
-    t.ho?'<div class="trow-sep"></div>':'',
-    t.ho?row('Hotel',t.ho,'openMapsQuery',t.ho):'',
+    ...hotelStays(t).map((s,i,all)=>'<div class="trow-sep"></div>'+row(all.length>1?'Hotel '+(i+1):'Hotel',s.ho,'openMapsQuery',s.ho)+(s.in?row('Soggiorno',`${fds(s.in)} → ${fds(s.out)} · ${s.n} ${s.n===1?'notte':'notti'}`):'')),
     t.app?row('Appuntamento',whenLabel(new Date(t.app+':00'))):'',
     t.vcon?row('Viaggio con',t.vcon):'',
   ].join('')||'<div class="empty-note">Nessun indirizzo</div>';
@@ -67,7 +67,7 @@ export function renderTrBody(t){
     ${(()=>{const fl=FLAGS[String(t.pa||'').toLowerCase()]; const inner=`<div class="thead-t">${h(cap(t.ci))}, ${h(cap(t.pa))}</div><div class="thead-s">${fds(t.d1)} – ${fds(t.d2)} ${status}</div>`; return fl?`<div class="thead flag ${fl}"><div class="thead-box">${inner}</div></div>`:`<div class="thead">${inner}</div>`;})()}
     <section class="ucard wx" id="trWeather" aria-label="Meteo destinazione"><div class="wx-d" style="padding:6px 2px">Caricamento meteo…</div></section>
     ${stepHtml}
-    ${sec('addr','Indirizzi',[cls.length>1?cls.length+' clienti':cls.length?'Cliente':'',t.ho&&'hotel'].filter(Boolean).join(' e ')||'—',addr,true)}
+    ${sec('addr','Indirizzi',[cls.length>1?cls.length+' clienti':cls.length?'Cliente':'',(n=>n>1?n+' hotel':n?'hotel':'')(hotelStays(t).length)].filter(Boolean).join(' e ')||'—',addr,true)}
     ${flights?sec('fly','Voli',[t.va1&&(up(t.va1)+' → '+up(t.va2)),t.vr1&&(up(t.vr1)+' → '+up(t.vr2))].filter(Boolean).join(' · '),flights,true):''}
     ${car?sec('car','Auto a noleggio',h(t.ac||''),car,false):''}
     ${sec('cl','Checklist',`${clDone} di ${clAll.length} completati`,cl,false)}
@@ -99,7 +99,7 @@ export function ripristinaT(){const t=S.trs.find(x=>x.id===S.curTid); if(!t)retu
 
 export function eliminaT(){if(!confirm('Eliminare questa trasferta?'))return; S.trs=S.trs.filter(x=>x.id!==S.curTid); save(); closeTD(); toast('Trasferta eliminata');}
 
-export function shareWA(){const t=S.trs.find(x=>x.id===S.curTid); if(!t)return; window.open('https://wa.me/?text='+encodeURIComponent(tripShareText(t)),'_blank');}
+export function shareWA(){const t=S.trs.find(x=>x.id===S.curTid); if(!t)return; window.open('https://wa.me/?text='+encodeURIComponent(tripShareText(t,tripClients(t))),'_blank');}
 
 
 const up=(s)=>String(s||'').toUpperCase();

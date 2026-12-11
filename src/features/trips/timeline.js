@@ -1,5 +1,6 @@
 import { fmtDrive, outboundLeave, returnLeave } from './departure.js';
 import { h } from '../../lib/html.js';
+import { hotelStays } from './hotels.js';
 
 // "Prossimo passo" di una trasferta: voli, ritiro auto, hotel, appuntamento cliente.
 // Funzioni pure: la data/ora "adesso" si può passare per i test.
@@ -35,9 +36,9 @@ export function tripSteps(t, clients) {
     const when = fromDT(t.aur) || at(t.d1, t.va4);
     steps.push({ kind: 'car', when, title: `Ritiro auto${t.ac ? ' ' + t.ac : ''}`, sub: t.ap ? `Prenotazione ${t.ap}` : '' });
   }
-  if (t.ho) {
-    steps.push({ kind: 'hotel', when: at(t.d1, ''), title: 'Hotel', sub: t.ho, nav: t.ho });
-  }
+  hotelStays(t).forEach((s) => {
+    steps.push({ kind: 'hotel', when: at(s.in, ''), title: s.i ? 'Cambio hotel' : 'Hotel', sub: s.ho, nav: s.ho });
+  });
   const app = fromDT(t.app);
   if (app) steps.push({ kind: 'client', when: app, title: 'Appuntamento dal cliente', sub: t.cl || '', nav: t.cl });
   if (t.vr1 || t.vrn) {

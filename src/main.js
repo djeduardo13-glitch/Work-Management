@@ -7,6 +7,7 @@ import { APP_CONFIG } from './config/app.config.js';
 import { S } from './core/state.js';
 import { load, save } from './core/storage.js';
 import { initClientForm, migrateClients } from './features/clients/clients.js';
+import { initHotelForm } from './features/trips/hotels-form.js';
 import { initCredentials } from './features/credentials/credentials.js';
 import { startClock } from './features/home/clock.js';
 import { renderEvs } from './features/home/events.js';
@@ -33,6 +34,7 @@ async function boot() {
   initPermitPlanner();
   initWork();
   initClientForm();
+  initHotelForm();
   initDepartureHints();
   applyUserConfig();
 

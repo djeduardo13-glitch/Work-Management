@@ -11,6 +11,7 @@ import { ensureReturnRoute } from '../trips/departure-ui.js';
 import { FLAGS, openTrDet } from '../trips/detail.js';
 import { countdown } from '../trips/timeline.js';
 import { checkinLegs, tripMode } from '../trips/trip-mode.js';
+import { CHECKOUT, hotelStays, stayAt } from '../trips/hotels.js';
 import { fd } from '../../lib/dates.js';
 import { cap } from '../../lib/format.js';
 import { attr, h } from '../../lib/html.js';
@@ -152,7 +153,7 @@ function homeHtml(t, m) {
   </section>`;
 }
 
-function placesHtml(t, m) {
+function placesHtml(t, m, now) {
   const second = m.phase === 'return';
   const go = (addr) => `<button type="button" class="pl-go${second ? ' sec' : ''}" data-action="openMapsQuery" data-args="${attr(addr)}">${icon('nav')}Vai</button>`;
   const call = (tel, name) => `<button type="button" class="pl-call" data-action="callTel" data-args="${attr(tel)}" aria-label="Chiama ${attr(name)}">${icon('phone')}</button>`;
@@ -163,7 +164,12 @@ function placesHtml(t, m) {
     const sub = i === 0 && appToday ? `<div class="pl-s app">Appuntamento ${h(appToday)}</div>` : c.addr ? `<div class="pl-s">${h(c.addr)}</div>` : '';
     return `<div class="pl-row"><span class="pl-ic">${ICON.building}</span><div class="pl-b"><div class="pl-n">${h(name)}</div>${sub}</div>${c.ct ? call(c.ct, name) : ''}${c.addr ? go(c.addr) : ''}</div>`;
   });
-  if (String(t.ho || '').trim()) rows.push(`<div class="pl-row"><span class="pl-ic">${ICON.bed}</span><div class="pl-b"><div class="pl-n">Hotel</div><div class="pl-s">${h(t.ho)}</div></div>${go(t.ho)}</div>`);
+  // solo l'hotel di stanotte: sparisce alle 11:00 del giorno di checkout
+  const stay = stayAt(t, m.today, hhmmIn(now, m.tz));
+  if (stay) {
+    const co = stay.out === m.today ? `<div class="pl-s app">Checkout entro le ${CHECKOUT}</div>` : '';
+    rows.push(`<div class="pl-row"><span class="pl-ic">${ICON.bed}</span><div class="pl-b"><div class="pl-n">Hotel</div><div class="pl-s">${h(stay.ho)}</div>${co}</div>${go(stay.ho)}</div>`);
+  }
   if (!rows.length) return '';
   return `<div class="pl-h"><span class="lbl">Dove andare</span></div>${rows.join('')}`;
 }
@@ -171,7 +177,7 @@ function placesHtml(t, m) {
 function laterHtml(t) {
   const cls = tripClients(t).filter((c) => c.name || c.addr);
   const appT = String(t.app || '').slice(0, 10) === t.d1 ? ' ' + String(t.app).slice(11, 16) : '';
-  const items = [t.au === 'si' && `Ritiro auto${t.ac ? ' ' + t.ac : ''}`, ...cls.map((c, i) => (c.name || 'Cliente') + (i === 0 ? appT : '')), t.ho && 'Hotel'].filter(Boolean);
+  const items = [t.au === 'si' && `Ritiro auto${t.ac ? ' ' + t.ac : ''}`, ...cls.map((c, i) => (c.name || 'Cliente') + (i === 0 ? appT : '')), hotelStays(t).length > 0 && 'Hotel'].filter(Boolean);
   if (!items.length) return '';
   return `<div class="pl-h"><span class="lbl">Oggi dopo l'arrivo</span></div><div class="pl-later">${h(items.join(' · '))}<div class="pl-s">Gli indirizzi compaiono qui dopo il decollo.</div></div>`;
 }
@@ -222,7 +228,7 @@ export function chkWhere() {
   now$.innerHTML = cards.join('');
   now$.style.display = cards.length ? '' : 'none';
 
-  const places = m.places ? placesHtml(t, m) : m.phase === 'out' ? laterHtml(t) : '';
+  const places = m.places ? placesHtml(t, m, now) : m.phase === 'out' ? laterHtml(t) : '';
   w.innerHTML = places;
   w.style.display = places ? '' : 'none';
 

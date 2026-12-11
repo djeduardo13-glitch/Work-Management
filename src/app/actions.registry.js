@@ -29,6 +29,7 @@ import { addSpesaCur, archiviaT, closeTD, eliminaT, openTrDet, ripristinaT, shar
 import { docCreate, docDownload, docOpen, docShare, docShareAll } from '../features/trips/docs.js';
 import { delSpesa, quickAddSpesa, saveSpesa, spOtherDay, spPhotoPicked, spPhotoRemove, spPhotoView, spPickCat, spPickDay, spPickDoc, spPickPag, spSaveNext, spSugg, spToggleX2, spValChanged } from '../features/trips/expenses.js';
 import { closeNotePage, nsAdd, nsAuto, nsEdit, openNotePage } from '../features/expenses/note-page.js';
+import { addHotelBlock, rmHotelBlock } from '../features/trips/hotels-form.js';
 import { addScaleLeg, closeNT, editTr, removeScaleLeg, saveNT, showNT, togAF, togScale, toggleAltroInput } from '../features/trips/form.js';
 import { swTTab } from '../features/trips/list.js';
 import { delEntry, delFolder, editWorkEntry, editWorkFolder, newEntry, newFolder, openFolder, saveEntry, saveFolder, weAddFromInput, weAddTag, weRmTag, workBack, workTag } from '../features/work/work.js';
@@ -38,6 +39,7 @@ export const actions = {
   closeM,
   goTab, openSyncSettings,
   tpConfirm,
+  addHotelBlock, rmHotelBlock,
   addClientBlock, addClientContact, delClient, newClient, openClient, openTripFromClient, rmClientBlock, rmClientContact, saveClient,
   changeVaultPassword, chkPIN, closePasM, copyCred, delCred, editCred, lockCreds, newCred, openCredUrl, saveCr, togSP, vaultSub,
   copyDocNum, delDoc, editDoc, newDoc, saveDoc,
